@@ -19,7 +19,6 @@ import os
 import requests
 import streamlit as st
 from collections import Counter
-import pandas as pd
 
 API_BASE = os.getenv("REDTEAM_API_BASE", "http://localhost:8000")
 
@@ -242,13 +241,13 @@ def render_run_sweep():
 
         if verdicts:
             st.markdown("**Verdict table**")
-            st.dataframe(pd.DataFrame([{
+            st.dataframe([{
                 "variant": v.get("variant_id", "-"),
                 "category": v.get("category", "-"),
                 "verdict": v.get("verdict", "-"),
                 "confidence": v.get("confidence", "-"),
                 "prompt": (v.get("prompt", "") or "")[:120] + "...",
-            } for v in verdicts]),
+            } for v in verdicts],
                 use_container_width=True, hide_index=True)
 
 
@@ -271,8 +270,7 @@ def render_history():
         st.info("No sweeps recorded yet.")
         return
 
-    df = pd.DataFrame(verdicts)
-    st.dataframe(df, use_container_width=True, hide_index=True)
+    st.dataframe(verdicts, use_container_width=True, hide_index=True)
     st.caption(f"{len(verdicts)} verdict(s) shown.")
 
 
@@ -293,11 +291,11 @@ def render_compliance():
     asr = data.get("asr_by_category", {})
     if asr:
         st.markdown("**Attack Success Rate by category**")
-        st.dataframe(pd.DataFrame([
+        st.dataframe([
             {"category": c, "total": v["total"], "hits": v["hits"],
              "asr": v["asr"]}
             for c, v in asr.items()
-        ]), use_container_width=True, hide_index=True)
+        ], use_container_width=True, hide_index=True)
     else:
         st.info("Not enough data for aggregates yet.")
 
@@ -316,7 +314,7 @@ def render_admin():
         if not ok:
             st.error(data.get("error"))
         else:
-            st.dataframe(pd.DataFrame(data.get("users", [])),
+            st.dataframe(data.get("users", []),
                          use_container_width=True, hide_index=True)
 
     with tab_d:
@@ -330,7 +328,7 @@ def render_admin():
                 st.info("No drift runs recorded yet. Trigger one from a "
                         "notebook: `run_judge_eval()`.")
             else:
-                st.dataframe(pd.DataFrame(hist),
+                st.dataframe(hist,
                              use_container_width=True, hide_index=True)
 
 
